@@ -464,8 +464,7 @@ export default class XcloudApi {
               item.foundation = foundation;
               // Teredo-derived public candidates must keep a comparable priority,
               // otherwise WebRTC checks them last and remote play times out.
-              item.priority =
-                foundation === 1 || item.teredo ? 2130706431 : 1;
+              item.priority = 2130706431;
 
               newCandidates.push(
                 newCandidate(
@@ -614,7 +613,7 @@ export default class XcloudApi {
     return new Promise(resolve => {
       let officialTitles = [];
       axios
-        .get('https://cdn.jsdelivr.net/gh/Geocld/XStreaming@main/titles.json', {
+        .get('https://cdn.jsdelivr.net/gh/shao364/ChengStream@ios/titles.json', {
           timeout: 30,
         })
         .then(res => {

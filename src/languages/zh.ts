@@ -45,7 +45,7 @@ export default {
     Unlocked: '已解锁',
     Lock: '未解锁',
     'App language': '应用语言',
-    'Set language of XStreaming': '设置XStreaming应用语言',
+    'Set language of XStreaming': '设置应用语言',
     Resolution: '分辨率',
     'Set resolution, support 720P/1080P/1080P(HQ)':
       '设置串流分辨率，支持720P/1080P/1080P(HQ)切换',
@@ -117,7 +117,7 @@ export default {
       '设置画面清晰度、饱和度等参数',
     'Override native Xbox gamepad support': '覆盖安卓手柄支持',
     bind_usb_device_description:
-      '强制XStreaming的USB驱动接管所有受支持的Xbox/DualSense手柄(实验性)',
+      '强制ChengStream的USB驱动接管所有受支持的Xbox/DualSense手柄(实验性)',
     bind_usb_device_tips:
       '该设置只有支持xinput或dualsense协议的手柄有线连接(OTG)才生效',
     'Power on when streaming': '开机并串流',
@@ -153,7 +153,7 @@ export default {
     Vertical: '垂直',
     'Auto check update': '自动检查更新',
     'Whether check XStreaming updates automatically':
-      '是否自动检查XStreaming更新',
+      '是否自动检查ChengStream更新',
     BasesSettings: '基础',
     DisplaySettings: '显示',
     GamepadSettings: '手柄及震动',
@@ -169,7 +169,7 @@ export default {
     Saturation: '饱和度',
     Contrast: '对比度',
     Brightness: '亮度',
-    'About XStreaming': '关于XStreaming',
+    'About XStreaming': '关于ChengStream',
     Light: '明亮',
     Dark: '暗黑',
     Standby: '待机',
@@ -248,6 +248,12 @@ export default {
     Sended: '已发送',
     Text: '文字',
     'Send text': '发送文字',
+    'Wake up': '开机',
+    Sleep: '休眠',
+    Restart: '重启',
+    'Sleep console': '休眠主机',
+    'Restart console': '重启主机',
+    'Connection diagnostics': '连接诊断',
     stream_warn_text:
       '为了获得更好的游戏体验，建议使用手柄控制器游玩，手柄震动、扳机震动仅在iOS 14及以上生效',
   },

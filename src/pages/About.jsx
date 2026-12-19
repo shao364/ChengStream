@@ -2,108 +2,64 @@ import React from 'react';
 import {StyleSheet, View, ScrollView} from 'react-native';
 import {Text} from 'react-native-paper';
 import LinkText from '../components/LinkText';
+import pkg from '../../package.json';
 
 function AboutScreen({navigation, route}) {
   return (
     <ScrollView style={styles.container}>
       <View style={styles.block}>
         <View style={styles.title}>
-          <Text variant="titleLarge">ChengStream</Text>
+          <Text variant="titleLarge">ChengStream v{pkg.version}</Text>
         </View>
         <View>
           <Text variant="titleMedium">
-            ChengStream is cheng's modified build, based on XStreaming by Geocld
-            (GNU AGPL-3.0). Original XStreaming is an open-source mobile client for xCloud and Xbox
-            home streaming, great inspired by
-            <LinkText url={'https://github.com/unknownskl/greenlight'}>
-              Greenlight
-            </LinkText>
+            ChengStream 是 cheng 的个人版 Xbox / 云游戏串流客户端。
+            {'\n'}
+            ChengStream is cheng's personal Xbox / xCloud streaming client.
+          </Text>
+        </View>
+        <View style={{marginTop: 8}}>
+          <Text variant="titleMedium">
+            基于 Geocld 的开源项目 XStreaming 修改，依 GNU AGPL-3.0 许可发布。
+            {'\n'}
+            Based on XStreaming by Geocld (GNU AGPL-3.0).
           </Text>
         </View>
       </View>
 
       <View style={styles.block}>
         <View style={styles.title}>
-          <Text variant="titleLarge">Want to contribute to XStreaming?</Text>
+          <Text variant="titleLarge">本版仓库 / Repository</Text>
         </View>
-
         <View>
-          <Text variant="titleMedium">XStreaming:</Text>
+          <LinkText url={'https://github.com/shao364/ChengStream'}>
+            https://github.com/shao364/ChengStream
+          </LinkText>
+        </View>
+      </View>
+
+      <View style={styles.block}>
+        <View style={styles.title}>
+          <Text variant="titleLarge">原作者 / Original author</Text>
+        </View>
+        <View>
+          <Text variant="titleMedium">Geocld — XStreaming</Text>
         </View>
         <View>
           <LinkText url={'https://github.com/Geocld/XStreaming'}>
             https://github.com/Geocld/XStreaming
           </LinkText>
         </View>
+      </View>
 
+      <View style={styles.block}>
+        <View style={styles.title}>
+          <Text variant="titleLarge">License</Text>
+        </View>
         <View>
           <Text variant="titleMedium">
-            XStreaming-desktop(Windows/MacOS/SteamOS):
+            GNU AGPL-3.0 · 源码随本仓库一并公开
           </Text>
-        </View>
-        <View>
-          <LinkText url={'https://github.com/Geocld/XStreaming-desktop'}>
-            https://github.com/Geocld/XStreaming-desktop
-          </LinkText>
-        </View>
-      </View>
-
-      <View style={styles.block}>
-        <View style={styles.title}>
-          <Text variant="titleLarge">
-            Are you looking for an Playstation streaming client?
-          </Text>
-        </View>
-
-        <View>
-          <Text variant="titleMedium">PeaSyo:</Text>
-        </View>
-        <View>
-          <LinkText url={'https://github.com/Geocld/PeaSyo'}>
-            https://github.com/Geocld/PeaSyo
-          </LinkText>
-        </View>
-      </View>
-
-      <View style={styles.block}>
-        <View style={styles.title}>
-          <Text variant="titleLarge">About author</Text>
-        </View>
-        <View>
-          <View>
-            <Text variant="titleMedium">Geocld:</Text>
-          </View>
-          <View>
-            <LinkText url={'https://github.com/Geocld'}>
-              https://github.com/Geocld
-            </LinkText>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.block}>
-        <View style={styles.title}>
-          <Text variant="titleLarge">
-            Support XStreaming to Make the Project Better!
-          </Text>
-        </View>
-
-        <View>
-          <Text variant="titleMedium">
-            You can contribute through GitHub Sponsors or via the XStreaming
-            online donation platform.
-          </Text>
-        </View>
-        <View>
-          <LinkText url={'https://github.com/sponsors/Geocld'}>
-            https://github.com/sponsors/Geocld
-          </LinkText>
-        </View>
-
-        <View>
-          <LinkText url={'https://xstreaming-website.pages.dev/'}>
-            https://xstreaming-website.pages.dev
-          </LinkText>
         </View>
       </View>
     </ScrollView>

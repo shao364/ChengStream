@@ -69,6 +69,32 @@ const ConsoleItem = (props: any) => {
               {t('Start stream')}
             </Button>
           )}
+          <View style={styles.powerRow}>
+            <Button
+              mode="text"
+              compact
+              icon="power"
+              labelStyle={styles.powerLabel}
+              onPress={props.onWakeUp}>
+              {t('Wake up')}
+            </Button>
+            <Button
+              mode="text"
+              compact
+              icon="sleep"
+              labelStyle={styles.powerLabel}
+              onPress={props.onSleep}>
+              {t('Sleep')}
+            </Button>
+            <Button
+              mode="text"
+              compact
+              icon="restart"
+              labelStyle={styles.powerLabel}
+              onPress={props.onReboot}>
+              {t('Restart')}
+            </Button>
+          </View>
         </View>
       </Card.Content>
     </Card>
@@ -96,6 +122,15 @@ const styles = StyleSheet.create({
   consoleInfos: {},
   footer: {
     paddingTop: 10,
+  },
+  powerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 4,
+  },
+  powerLabel: {
+    fontSize: 11,
+    marginHorizontal: 2,
   },
   footerControl: {
     marginHorizontal: 2,

@@ -27,7 +27,7 @@ export default {
     'Recent Games': 'Recent Games',
     'Recently added': 'Recently added',
     'All Games': 'All Games',
-    'Set language of XStreaming': 'Set language of XStreaming',
+    'Set language of XStreaming': 'Set language of ChengStream',
     Resolution: 'Resolution',
     'Set resolution, support 720P/1080P/1080P(HQ).':
       'Set resolution, support 720P/1080P/1080P(HQ).',
@@ -124,6 +124,12 @@ export default {
     DualSense_adaptive_trigger_right: 'Set DualSense Right Trigger',
     DualSense_adaptive_trigger_right_desc:
       'You can set the DualSense right trigger to resistance/trigger/automatic trigger (to enable this feature, you need to turn on Android overlay driver (Settings - Overlay Android Controller Support - Enable), and connect the DualSense controller via cable)',
+    'Wake up': 'Wake up',
+    Sleep: 'Sleep',
+    Restart: 'Restart',
+    'Sleep console': 'Sleep console',
+    'Restart console': 'Restart console',
+    'Connection diagnostics': 'Connection diagnostics',
     stream_warn_text:
       'For a better gaming experience, we recommend using a controller to play. Controller vibration and trigger effects are only available on iOS 14 and above.',
   },

@@ -83,6 +83,10 @@ export default class WebApi {
     return this.sendCommand(consoleId, 'Power', 'TurnOff');
   }
 
+  reboot(consoleId: string) {
+    return this.sendCommand(consoleId, 'Power', 'Reboot');
+  }
+
   sendText(consoleId: string, text: string) {
     return this.sendCommand(consoleId, 'Shell', 'InjectString', [
       {

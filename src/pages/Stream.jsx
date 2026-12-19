@@ -153,6 +153,17 @@ function StreamScreen({navigation, route}) {
   const [modalMaxHeight, setModalMaxHeight] = React.useState(250);
   const [message, setMessage] = React.useState('');
   const [messageSending, setMessageSending] = React.useState(false);
+  const [diagText, setDiagText] = React.useState('');
+  const [showDiagModal, setShowDiagModal] = React.useState(false);
+  const diagLines = React.useRef([]);
+
+  const addDiag = (...parts) => {
+    diagLines.current.push(parts.join(' '));
+    if (diagLines.current.length > 300) {
+      diagLines.current.shift();
+    }
+    setDiagText(diagLines.current.join('\n'));
+  };
 
   const controllerEventListener = React.useRef(undefined);
   const timer = React.useRef(undefined);
@@ -231,6 +242,12 @@ function StreamScreen({navigation, route}) {
 
     if (route.params?.sessionId) {
       log.info('Stream screen receive sessionId:', route.params?.sessionId);
+      addDiag(
+        'session ' +
+          (route.params?.streamType || 'home') +
+          ' / ' +
+          route.params?.sessionId,
+      );
     }
     if (route.params?.streamType) {
       log.info('Stream screen receive streamType:', route.params?.streamType);
@@ -296,6 +313,21 @@ function StreamScreen({navigation, route}) {
     const webApi = new WebApi(webToken);
     const powerOffRes = await webApi.powerOff(route.params?.sessionId);
     console.log('powerOff:', powerOffRes);
+  };
+
+  const handleConsolePower = async action => {
+    try {
+      const webApi = new WebApi(webToken);
+      if (action === 'sleep') {
+        await webApi.powerOff(route.params?.sessionId);
+      } else if (action === 'reboot') {
+        await webApi.reboot(route.params?.sessionId);
+      } else if (action === 'wake') {
+        await webApi.powerOn(route.params?.sessionId);
+      }
+    } catch (e) {
+      Alert.alert(t('Error'), String(e));
+    }
   };
 
   const handleSendMessage = async () => {
@@ -371,6 +403,12 @@ function StreamScreen({navigation, route}) {
         .startSession(route.params?.sessionId, _settings.resolution)
         .then(configuration => {
           console.log('*****startSessionEnd:', configuration);
+          try {
+            addDiag(
+              'config: ' +
+                JSON.stringify((configuration || {}).serverDetails || {}),
+            );
+          } catch (e) {}
           postData2Webview('startSessionEnd', configuration);
         })
         .catch(e => {
@@ -428,11 +466,21 @@ function StreamScreen({navigation, route}) {
     }
     if (type === 'sendICEReady') {
       log.info('sendICEReady');
+      try {
+        addDiag('local candidates (' + (message || []).length + ')');
+        (message || []).forEach(c => addDiag('  L ' + (c.candidate || '')));
+      } catch (e) {}
       // SendICE
       streamApi
         .sendICECandidates(message)
         .then(candidates => {
           log.info('Client - ICE Candidates:', JSON.stringify(candidates));
+          try {
+            addDiag('remote candidates (' + (candidates || []).length + ')');
+            (candidates || []).forEach(c =>
+              addDiag('  R ' + (c.candidate || '')),
+            );
+          } catch (e) {}
           postData2Webview('sendIceEnd', candidates);
         })
         .catch(e => {
@@ -550,6 +598,7 @@ function StreamScreen({navigation, route}) {
     }
     if (type === 'connectionstate') {
       setConnectState(message);
+      addDiag('state: ' + message);
       if (message === CONNECTED) {
         ToastAndroid.show(t('Connected'), ToastAndroid.SHORT);
         setShowTipsModal(true);
@@ -743,6 +792,29 @@ function StreamScreen({navigation, route}) {
 
       <Portal>
         <Modal
+          visible={showDiagModal}
+          onDismiss={() => setShowDiagModal(false)}
+          contentContainerStyle={styles.modal}>
+          <Card>
+            <Card.Content>
+              <Text variant="titleMedium">{t('Connection diagnostics')}</Text>
+              <ScrollView style={{maxHeight: modalMaxHeight}}>
+                <Text selectable style={{fontSize: 11}}>
+                  {diagText || '-'}
+                </Text>
+              </ScrollView>
+              <Button
+                style={{marginTop: 10}}
+                onPress={() => setShowDiagModal(false)}>
+                {t('Close')}
+              </Button>
+            </Card.Content>
+          </Card>
+        </Modal>
+      </Portal>
+
+      <Portal>
+        <Modal
           visible={showMessageModal}
           onDismiss={() => {
             setShowMessageModal(false);
@@ -848,6 +920,28 @@ function StreamScreen({navigation, route}) {
                       />
                     )}
 
+                  {route.params?.streamType !== 'cloud' && (
+                    <List.Item
+                      title={t('Sleep console')}
+                      background={background}
+                      onPress={() => {
+                        handleConsolePower('sleep');
+                        handleCloseModal();
+                      }}
+                    />
+                  )}
+
+                  {route.params?.streamType !== 'cloud' && (
+                    <List.Item
+                      title={t('Restart console')}
+                      background={background}
+                      onPress={() => {
+                        handleConsolePower('reboot');
+                        handleCloseModal();
+                      }}
+                    />
+                  )}
+
                   {connectState === CONNECTED &&
                     settings.power_on &&
                     route.params?.streamType !== 'cloud' && (
@@ -860,6 +954,15 @@ function StreamScreen({navigation, route}) {
                         }}
                       />
                     )}
+
+                  <List.Item
+                    title={t('Connection diagnostics')}
+                    background={background}
+                    onPress={() => {
+                      setShowDiagModal(true);
+                      handleCloseModal();
+                    }}
+                  />
 
                   <List.Item
                     title={t('Disconnect')}

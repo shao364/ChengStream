@@ -261,6 +261,29 @@ function HomeScreen({navigation, route}) {
     isConnected,
   ]);
 
+  const handleConsolePower = async (consoleId, action) => {
+    try {
+      const token = webToken || webTokenRef.current;
+      const webApi = new WebApi(token);
+      if (action === 'wake') {
+        await webApi.powerOn(consoleId);
+      } else if (action === 'sleep') {
+        await webApi.powerOff(consoleId);
+      } else if (action === 'reboot') {
+        await webApi.reboot(consoleId);
+      }
+      setTimeout(() => {
+        const api2 = new WebApi(webToken || webTokenRef.current);
+        api2
+          .getConsoles()
+          .then(_consoles => setConsoles(_consoles))
+          .catch(() => {});
+      }, 4000);
+    } catch (e) {
+      Alert.alert(t('Error'), String(e));
+    }
+  };
+
   const handlePoweronAndStream = async sessionId => {
     setLoading(true);
     setLoadingText(t('Loading...'));
@@ -382,6 +405,9 @@ function HomeScreen({navigation, route}) {
                       consoleItem={item}
                       onPress={() => handleStartStream(item.id)}
                       onPoweronStream={() => handlePoweronAndStream(item.id)}
+                      onWakeUp={() => handleConsolePower(item.id, 'wake')}
+                      onSleep={() => handleConsolePower(item.id, 'sleep')}
+                      onReboot={() => handleConsolePower(item.id, 'reboot')}
                     />
                   </View>
                 );
