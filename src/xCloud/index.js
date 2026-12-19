@@ -5,6 +5,14 @@ import {Address6} from 'ip-address';
 
 const log = debugFactory('xCloud/index.js');
 
+// Set by Stream screen when this device has working IPv6 (probe result).
+// The console's Teredo address (2001:0:...) goes through an IPv6 Teredo relay,
+// so on an IPv6-capable phone it is worth trying before the IPv4 candidates.
+let preferIpv6 = false;
+export function setPreferIpv6(v) {
+  preferIpv6 = v;
+}
+
 // "Set region" spoof: send x-forwarded-for on every gssv request (xHome session
 // API included), not only on /v2/login/user. Without it the region-gated
 // endpoints ignore the chosen region and remote play stays blocked in CN.
@@ -437,7 +445,7 @@ export default class XcloudApi {
 
             // PerferIPV6
             const _settings = getSettings();
-            if (_settings.ipv6) {
+            if (_settings.ipv6 || preferIpv6) {
               lst.sort((a, b) => {
                 const firstIp = a.ip;
                 const secondIp = b.ip;

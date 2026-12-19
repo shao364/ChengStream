@@ -24,7 +24,7 @@ import {
 import {WebView} from 'react-native-webview';
 import Orientation from 'react-native-orientation-locker';
 import RNRestart from 'react-native-restart';
-import XcloudApi from '../xCloud';
+import XcloudApi, {setPreferIpv6} from '../xCloud';
 import {useSelector} from 'react-redux';
 import {getSettings, saveSettings} from '../store/settingStore';
 import {useTranslation} from 'react-i18next';
@@ -131,22 +131,25 @@ const resetButtonState = () => {
 };
 
 const summarizeCandidates = list => {
-  const cnt = {srflx: 0, mdns: 0, host4: 0, host6: 0, other: 0};
+  const cnt = {srflx4: 0, srflx6: 0, mdns: 0, host4: 0, host6: 0, other: 0};
   (list || []).forEach(c => {
     const str = (c && c.candidate) || '';
+    const m = / UDP \d+ (\S+) \d+ typ (\w+)/.exec(str);
+    const ip = m ? m[1] : '';
+    const isV6 = ip.indexOf(':') > -1;
     if (str.indexOf(' typ srflx') > -1) {
-      cnt.srflx++;
+      isV6 ? cnt.srflx6++ : cnt.srflx4++;
     } else if (str.indexOf('.local') > -1) {
       cnt.mdns++;
     } else if (str.indexOf(' typ host') > -1) {
-      str.indexOf(':') > -1 ? cnt.host6++ : cnt.host4++;
+      isV6 ? cnt.host6++ : cnt.host4++;
     } else {
       cnt.other++;
     }
   });
   return (
-    'srflx=' + cnt.srflx + ' mdns=' + cnt.mdns + ' host4=' + cnt.host4 +
-    ' host6=' + cnt.host6 + ' other=' + cnt.other
+    'srflx4=' + cnt.srflx4 + ' srflx6=' + cnt.srflx6 + ' mdns=' + cnt.mdns +
+    ' host4=' + cnt.host4 + ' host6=' + cnt.host6 + ' other=' + cnt.other
   );
 };
 
@@ -184,6 +187,30 @@ function StreamScreen({navigation, route}) {
     }
     setDiagText(diagLines.current.join('\n'));
   };
+
+  // IPv6 probe: the console's Teredo address (2001:0:...) and its native IPv6
+  // candidates are only usable if THIS phone has working IPv6. If it does,
+  // prefer IPv6 candidates in the ICE list.
+  React.useEffect(() => {
+    let settled = false;
+    fetch('https://api6.ipify.org')
+      .then(r => (r.ok ? r.text() : Promise.reject(new Error('http ' + r.status))))
+      .then(addr => {
+        settled = true;
+        addDiag('phone IPv6: ' + String(addr).trim());
+        setPreferIpv6(true);
+      })
+      .catch(e => {
+        settled = true;
+        addDiag('phone IPv6: none (' + ((e && e.message) || 'err') + ')');
+      });
+    setTimeout(() => {
+      if (!settled) {
+        addDiag('phone IPv6: unknown (timeout)');
+      }
+    }, 6000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const controllerEventListener = React.useRef(undefined);
   const timer = React.useRef(undefined);
