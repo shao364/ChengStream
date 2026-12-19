@@ -70,8 +70,11 @@ export default class Authentication {
       const oneHour = 60 * 60 * 1000;
       const timeSinceUpdate =
         Date.now() - this._tokenStore.getTokenUpdateTime();
+      // Fresh login only stores the user token; the sisu token is produced by
+      // refreshTokens, so never skip that step when sisu is still missing.
+      const needsSisu = !this._tokenStore.getSisuToken();
 
-      if (timeSinceUpdate >= oneHour) {
+      if (timeSinceUpdate >= oneHour || needsSisu) {
         await this._xal.refreshTokens(this._tokenStore);
         log.info('[startSilentFlow] Tokens have been refreshed');
       } else {
