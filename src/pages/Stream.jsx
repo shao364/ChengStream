@@ -130,6 +130,26 @@ const resetButtonState = () => {
   });
 };
 
+const summarizeCandidates = list => {
+  const cnt = {srflx: 0, mdns: 0, host4: 0, host6: 0, other: 0};
+  (list || []).forEach(c => {
+    const str = (c && c.candidate) || '';
+    if (str.indexOf(' typ srflx') > -1) {
+      cnt.srflx++;
+    } else if (str.indexOf('.local') > -1) {
+      cnt.mdns++;
+    } else if (str.indexOf(' typ host') > -1) {
+      str.indexOf(':') > -1 ? cnt.host6++ : cnt.host4++;
+    } else {
+      cnt.other++;
+    }
+  });
+  return (
+    'srflx=' + cnt.srflx + ' mdns=' + cnt.mdns + ' host4=' + cnt.host4 +
+    ' host6=' + cnt.host6 + ' other=' + cnt.other
+  );
+};
+
 function StreamScreen({navigation, route}) {
   const {t} = useTranslation();
   const authentication = useSelector(state => state.authentication);
@@ -467,8 +487,16 @@ function StreamScreen({navigation, route}) {
     if (type === 'sendICEReady') {
       log.info('sendICEReady');
       try {
-        addDiag('local candidates (' + (message || []).length + ')');
-        (message || []).forEach(c => addDiag('  L ' + (c.candidate || '')));
+        addDiag(
+          'local candidates (' + (message || []).length + ') ' +
+            summarizeCandidates(message),
+        );
+        (message || []).forEach(c => {
+          const cd = (c && c.candidate) || '';
+          if (cd.indexOf('.local') < 0) {
+            addDiag('  L ' + cd);
+          }
+        });
       } catch (e) {}
       // SendICE
       streamApi
@@ -476,7 +504,10 @@ function StreamScreen({navigation, route}) {
         .then(candidates => {
           log.info('Client - ICE Candidates:', JSON.stringify(candidates));
           try {
-            addDiag('remote candidates (' + (candidates || []).length + ')');
+            addDiag(
+              'remote candidates (' + (candidates || []).length + ') ' +
+                summarizeCandidates(candidates),
+            );
             (candidates || []).forEach(c =>
               addDiag('  R ' + (c.candidate || '')),
             );
