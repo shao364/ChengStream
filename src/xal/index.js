@@ -447,7 +447,21 @@ export default class Xal {
           { headers, timeout: AUTH_REQUEST_TIMEOUT },
         )
         .then(res => resolve(new StreamingToken(res.data)))
-        .catch(e => reject(e));
+        .catch(e => {
+          // Tell the UI exactly which offering failed and why
+          // (e.g. "getStreamToken xgpuweb -> HTTP 403 OfferingAccessDenied").
+          const status = e?.response?.status;
+          const data = e?.response?.data;
+          const code =
+            data && typeof data === 'object'
+              ? data.code || data.statuscode
+              : undefined;
+          const detail =
+            (status ? 'HTTP ' + status : 'request error') +
+            (code ? ' ' + code : '') +
+            (e?.message ? ' (' + e.message + ')' : '');
+          reject(new Error('getStreamToken ' + offering + ' -> ' + detail));
+        });
     });
   }
 
@@ -478,8 +492,11 @@ export default class Xal {
             'xgpuwebf2p',
           );
         } catch (e) {
-          log.error('[getStreamingToken] fallback error:', e);
-          throw e;
+          // xCloud is not available in every region (HTTP 403
+          // OfferingAccessDenied). Console (xHome) streaming does NOT need
+          // the cloud token, so keep going instead of failing the login.
+          log.error('[getStreamingToken] xgpuwebf2p error:', e);
+          this._xcloudToken = undefined;
         }
       }
     }
