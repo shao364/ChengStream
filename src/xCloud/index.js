@@ -5,6 +5,26 @@ import {Address6} from 'ip-address';
 
 const log = debugFactory('xCloud/index.js');
 
+// "Set region" spoof: send x-forwarded-for on every gssv request (xHome session
+// API included), not only on /v2/login/user. Without it the region-gated
+// endpoints ignore the chosen region and remote play stays blocked in CN.
+axios.interceptors.request.use(config => {
+  const _settings = getSettings();
+  if (
+    _settings.force_region_ip &&
+    typeof config.url === 'string' &&
+    config.url.indexOf('gssv-play-prod') > -1
+  ) {
+    if (config.headers && typeof config.headers.set === 'function') {
+      config.headers.set('x-forwarded-for', _settings.force_region_ip);
+    } else {
+      config.headers = config.headers || {};
+      config.headers['x-forwarded-for'] = _settings.force_region_ip;
+    }
+  }
+  return config;
+});
+
 export default class XcloudApi {
   constructor(host, gsToken, type, authentication) {
     this.sessionId = '';
@@ -358,26 +378,42 @@ export default class XcloudApi {
               ) {
                 const address = new Address6(candidateAddress[4]);
                 const teredo = address.inspectTeredo();
-
-                computedCandidates.push({
-                  candidate:
-                    'a=candidate:10 1 UDP 1 ' +
-                    teredo.client4 +
-                    ' 9002 typ host ',
-                  messageType: 'iceCandidate',
-                  sdpMLineIndex: '0',
-                  sdpMid: '0',
-                });
-                computedCandidates.push({
-                  candidate:
-                    'a=candidate:11 1 UDP 1 ' +
-                    teredo.client4 +
-                    ' ' +
-                    teredo.udpPort +
-                    ' typ host ',
-                  messageType: 'iceCandidate',
-                  sdpMLineIndex: '0',
-                  sdpMid: '0',
+                const candidatePort =
+                  parseInt(candidateAddress[5], 10) || 9002;
+                // Same endpoint set the Android build (v2.14) derives from a
+                // Teredo address: the console's mapped UDP port, 9002 and 3074,
+                // on both the client and the Teredo server side.
+                const teredoEndpoints = [
+                  [teredo.client4, teredo.udpPort],
+                  [teredo.client4, 9002],
+                  [teredo.client4, candidatePort],
+                  [teredo.server4, candidatePort],
+                ];
+                if (candidatePort !== 3074) {
+                  teredoEndpoints.push([teredo.server4, 3074]);
+                  teredoEndpoints.push([teredo.client4, 3074]);
+                }
+                const seenEndpoints = {};
+                teredoEndpoints.forEach(([ip, port]) => {
+                  const key = ip + ':' + port;
+                  if (seenEndpoints[key]) {
+                    return;
+                  }
+                  seenEndpoints[key] = true;
+                  computedCandidates.push({
+                    candidate:
+                      'a=candidate:' +
+                      (900 + Object.keys(seenEndpoints).length) +
+                      ' 1 UDP 2130706431 ' +
+                      ip +
+                      ' ' +
+                      port +
+                      ' typ host ',
+                    messageType: 'iceCandidate',
+                    sdpMLineIndex: '0',
+                    sdpMid: '0',
+                    teredo: true,
+                  });
                 });
               }
 
@@ -395,6 +431,7 @@ export default class XcloudApi {
               }
 
               const groups = pattern.exec(item.candidate).groups;
+              groups.teredo = !!item.teredo;
               lst.push(groups);
             }
 
@@ -425,7 +462,10 @@ export default class XcloudApi {
 
             lst.forEach(item => {
               item.foundation = foundation;
-              item.priority = foundation === 1 ? 2130706431 : 1;
+              // Teredo-derived public candidates must keep a comparable priority,
+              // otherwise WebRTC checks them last and remote play times out.
+              item.priority =
+                foundation === 1 || item.teredo ? 2130706431 : 1;
 
               newCandidates.push(
                 newCandidate(
