@@ -1,3 +1,9 @@
+# ChengStream (个人版)
+
+> **ChengStream** — cheng 的修改版，基于 Geocld 的 XStreaming（GNU AGPL-3.0）。
+
+---
+
 <p align="center">
   <a href="https://github.com/Geocld/XStreaming">
     <img src="https://raw.githubusercontent.com/Geocld/XStreaming/main/images/logo.png" width="546">

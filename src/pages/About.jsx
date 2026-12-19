@@ -8,11 +8,12 @@ function AboutScreen({navigation, route}) {
     <ScrollView style={styles.container}>
       <View style={styles.block}>
         <View style={styles.title}>
-          <Text variant="titleLarge">XStreaming</Text>
+          <Text variant="titleLarge">ChengStream</Text>
         </View>
         <View>
           <Text variant="titleMedium">
-            XStreaming is an full open-source mobile client for xCloud and Xbox
+            ChengStream is cheng's modified build, based on XStreaming by Geocld
+            (GNU AGPL-3.0). Original XStreaming is an open-source mobile client for xCloud and Xbox
             home streaming, great inspired by
             <LinkText url={'https://github.com/unknownskl/greenlight'}>
               Greenlight
