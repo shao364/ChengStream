@@ -1,3 +1,11 @@
+# ChengStream (个人版)
+
+> **ChengStream** 是 **cheng** 的个人修改版 Xbox 串流客户端，v1.0.0。
+> 基于 Geocld 的开源项目 **XStreaming**（<https://github.com/Geocld/XStreaming>）修改，依 GNU AGPL-3.0 许可发布。
+> 改动：应用名/包名（`com.cheng.chengstream`）、图标、关于页署名、自己的 release 签名密钥。
+
+---
+
 <p align="center">
   <a href="https://github.com/Geocld/XStreaming">
     <img src="https://raw.githubusercontent.com/Geocld/XStreaming/main/images/logo.png" width="258">
