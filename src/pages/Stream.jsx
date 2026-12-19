@@ -412,6 +412,9 @@ function StreamScreen({navigation, route}) {
     const {type, message} = data;
     console.log('handleWebviewMessage type:', type);
     console.log('handleWebviewMessage message:', message);
+    if (type === 'diag') {
+      addDiag(typeof message === 'string' ? message : JSON.stringify(message));
+    }
     if (type === 'other') {
       Alert.alert(message);
     }
