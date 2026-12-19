@@ -67,9 +67,11 @@ function AboutZhScreen({navigation}: any) {
         <Text
           variant="displaySmall"
           style={[styles.heroTitle, {color: theme.colors.onBackground}]}>
-          XStreaming
+          ChengStream
         </Text>
-        <Text style={subtitleStyle}>开源 Xbox / 云游戏串流客户端</Text>
+        <Text style={subtitleStyle}>
+          cheng 的 Xbox 串流客户端 · 基于 XStreaming (AGPL-3.0)
+        </Text>
         <View style={styles.versionBadge}>
           <View
             style={[
@@ -88,13 +90,13 @@ function AboutZhScreen({navigation}: any) {
       {/* About Card */}
       <Card style={cardStyle} mode="contained">
         <Card.Content style={styles.cardContent}>
-          <Text style={sectionTitleStyle}>关于 XStreaming</Text>
+          <Text style={sectionTitleStyle}>关于 ChengStream</Text>
           <Text
             variant="bodyLarge"
             style={{color: theme.colors.onSurface, lineHeight: 24}}>
-            XStreaming 是一款开源的 Xbox / 云游戏串流移动端客户端，你可以使用
-            XStreaming 在任何地方连接 Xbox 主机和游玩 xCloud，支持 Android / iOS
-            / Windows / macOS / SteamOS / HarmonyOS。
+            ChengStream 是 cheng 基于开源项目 XStreaming（作者 Geocld）修改的
+            Xbox 串流客户端，采用 GNU AGPL-3.0 许可。用于把自己的 Xbox 主机
+            串流到手机上游玩。
           </Text>
         </Card.Content>
       </Card>
@@ -196,7 +198,7 @@ function AboutZhScreen({navigation}: any) {
       {/* Author Card */}
       <Card style={[cardStyle, styles.lastCard]} mode="contained">
         <Card.Content style={styles.cardContent}>
-          <Text style={sectionTitleStyle}>关于作者</Text>
+          <Text style={sectionTitleStyle}>原作者</Text>
 
           <View style={styles.linkRow}>
             <View style={styles.linkIcon}>

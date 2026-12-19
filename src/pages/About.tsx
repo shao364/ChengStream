@@ -67,10 +67,10 @@ function AboutScreen({navigation}: any) {
         <Text
           variant="displaySmall"
           style={[styles.heroTitle, {color: theme.colors.onBackground}]}>
-          XStreaming
+          ChengStream
         </Text>
         <Text style={subtitleStyle}>
-          Open source Xbox & xCloud streaming client
+          cheng's Xbox streaming client · based on XStreaming (AGPL-3.0)
         </Text>
         <View style={styles.versionBadge}>
           <View
@@ -90,13 +90,12 @@ function AboutScreen({navigation}: any) {
       {/* About Card */}
       <Card style={cardStyle} mode="contained">
         <Card.Content style={styles.cardContent}>
-          <Text style={sectionTitleStyle}>About</Text>
+          <Text style={sectionTitleStyle}>About ChengStream</Text>
           <Text
             variant="bodyLarge"
             style={{color: theme.colors.onSurface, lineHeight: 24}}>
-            XStreaming is an open source Xbox streaming client that lets you
-            stream your Xbox console and play xCloud games anytime, anywhere.
-            Available on Android, iOS, Windows, macOS, SteamOS and HarmonyOS.
+            ChengStream is cheng's modified Xbox streaming client, based on the
+            open source project XStreaming by Geocld (GNU AGPL-3.0).
           </Text>
         </Card.Content>
       </Card>
@@ -182,7 +181,7 @@ function AboutScreen({navigation}: any) {
       {/* Author Card */}
       <Card style={[cardStyle, styles.lastCard]} mode="contained">
         <Card.Content style={styles.cardContent}>
-          <Text style={sectionTitleStyle}>About the Author</Text>
+          <Text style={sectionTitleStyle}>Original Author</Text>
 
           <View style={styles.linkRow}>
             <View style={styles.linkIcon}>

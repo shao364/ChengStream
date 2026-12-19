@@ -90,7 +90,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
 //        applicationId "com.gamepass"
 //        versionCode 1999999999
-        versionName "2.14.0"
+        versionName "1.0.0"
         ndk {
             abiFilters(*xstreamingTargetAbis)
         }
@@ -108,7 +108,7 @@ android {
         }
         prod {
             dimension "environment"
-            applicationId "com.xstreaming"
+            applicationId "com.cheng.chengstream"
         }
     }
     signingConfigs {
