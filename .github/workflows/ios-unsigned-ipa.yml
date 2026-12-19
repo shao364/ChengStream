@@ -24,6 +24,9 @@ jobs:
           cd ios
           pod install
 
+      - name: Bundle JS (main.jsbundle)
+        run: npm run bundle:ios
+
       - name: xcodebuild (unsigned)
         run: |
           cd ios
