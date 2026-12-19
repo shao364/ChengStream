@@ -94,6 +94,36 @@ function HomeScreen({navigation, route}) {
 
     if (!_authentication.current) {
       log.info('Authentication initial.');
+      // Failure reporting: without this the spinner stayed forever when any
+      // auth request failed (tokens were cleared silently).
+      const authenticationFailed = msg => {
+        log.error('Authentication failed:', msg);
+        setLoading(false);
+        Alert.alert(t('Error'), String(msg), [
+          {
+            text: t('Confirm'),
+            style: 'default',
+            onPress: () => {
+              _authentication.current._xal
+                .getRedirectUri()
+                .then(redirectObj => {
+                  _redirect.current = redirectObj;
+                  dispatch({
+                    type: 'SET_REDIRECT',
+                    payload: redirectObj,
+                  });
+                  navigation.navigate('Login', {
+                    authUrl: redirectObj.sisuAuth.MsaOauthRedirect,
+                  });
+                })
+                .catch(e => {
+                  log.error('getRedirectUri failed:', e);
+                  Alert.alert(t('Error'), String(e?.message || e));
+                });
+            },
+          },
+        ]);
+      };
       const authenticationCompleted = async (_streamingTokens, _webToken) => {
         log.info('Authentication completed');
         webTokenRef.current = _webToken;
@@ -132,7 +162,10 @@ function HomeScreen({navigation, route}) {
         setLoading(false);
       };
 
-      _authentication.current = new Authentication(authenticationCompleted);
+      _authentication.current = new Authentication(
+        authenticationCompleted,
+        authenticationFailed,
+      );
       dispatch({
         type: 'SET_AUTHENTICATION',
         payload: _authentication.current,

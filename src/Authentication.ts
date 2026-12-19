@@ -9,11 +9,13 @@ export default class Authentication {
   _tokenStore: TokenStore;
   _isAuthenticating: boolean = false;
   _authenticationCompleted: any;
+  _authenticationFailed: any;
 
-  constructor(authenticationCompleted: any) {
+  constructor(authenticationCompleted: any, authenticationFailed?: any) {
     this._tokenStore = new TokenStore();
     this._xal = new Xal();
     this._authenticationCompleted = authenticationCompleted;
+    this._authenticationFailed = authenticationFailed;
   }
 
   /**
@@ -54,65 +56,47 @@ export default class Authentication {
    * 2. 否则先刷新 token 再获取
    */
   startSilentFlow() {
-    log.info('[startSilentFlow] Starting silent flow...');
-    this._isAuthenticating = true;
-
-    const oneHour = 60 * 60 * 1000;
-    const timeSinceUpdate = Date.now() - this._tokenStore.getTokenUpdateTime();
-
-    // 小于 1 小时就不重复调用 refreshTokens
-    if (timeSinceUpdate < oneHour) {
-      log.info('[startSilentFlow] Skipping refreshTokens');
-      this._xal
-        .getStreamingToken(this._tokenStore)
-        .then(streamingTokens => {
-          return this._xal.getWebToken(this._tokenStore).then(webToken => {
-            this._authenticationCompleted(streamingTokens, webToken);
-          });
-        })
-        .catch(error => {
-          log.error('[startSilentFlow] Silent flow error:', error);
-          // 失败时清空 TokenStore 让前端重新触发完整登录流程
-          this._tokenStore.clear();
-        });
+    if (this._isAuthenticating) {
+      log.info('[startSilentFlow] Already running, skip.');
       return;
     }
+    this._isAuthenticating = true;
+    this.runSilentFlow();
+  }
 
-    // 超过 1 小时 -> 调用刷新 logic
-    this._xal
-      .refreshTokens(this._tokenStore)
-      .then(() => {
+  async runSilentFlow() {
+    let stage = 'refresh-token';
+    try {
+      const oneHour = 60 * 60 * 1000;
+      const timeSinceUpdate =
+        Date.now() - this._tokenStore.getTokenUpdateTime();
+
+      if (timeSinceUpdate >= oneHour) {
+        await this._xal.refreshTokens(this._tokenStore);
         log.info('[startSilentFlow] Tokens have been refreshed');
+      } else {
+        log.info('[startSilentFlow] Skipping refreshTokens');
+      }
 
-        this._xal
-          .getStreamingToken(this._tokenStore)
-          .then(streamingTokens => {
-            this._xal
-              .getWebToken(this._tokenStore)
-              .then(webToken => {
-                this._authenticationCompleted(streamingTokens, webToken);
-              })
-              .catch(webError => {
-                log.error(
-                  '[startSilentFlow] getWebToken after refresh error:',
-                  webError,
-                );
-                this._tokenStore.clear();
-              });
-          })
-          .catch(streamError => {
-            log.error(
-              '[startSilentFlow] getStreamingToken after refresh error:',
-              streamError,
-            );
-            this._tokenStore.clear();
-          });
-      })
-      .catch(refreshError => {
-        log.error('[startSilentFlow] refreshTokens failed:', refreshError);
-        // 清除可能的无效 token 让前端重新发起登录
-        this._tokenStore.clear();
-      });
+      stage = 'streaming-token';
+      const streamingTokens = await this._xal.getStreamingToken(
+        this._tokenStore,
+      );
+
+      stage = 'web-token';
+      const webToken = await this._xal.getWebToken(this._tokenStore);
+
+      stage = 'completed';
+      this._authenticationCompleted(streamingTokens, webToken);
+    } catch (error: any) {
+      log.error('[startSilentFlow] error at stage ' + stage + ':', error);
+      this._tokenStore.clear();
+      this._authenticationFailed?.(
+        '[' + stage + '] ' + (error?.message || String(error)),
+      );
+    } finally {
+      this._isAuthenticating = false;
+    }
   }
 
   /**
@@ -130,18 +114,28 @@ export default class Authentication {
 
         if (result) {
           // 用户成功授权 Microsoft 登录
-          log.info('[startAuthflow] User authenticated, starting silent flow...');
+          log.info(
+            '[startAuthflow] User authenticated, starting silent flow...',
+          );
           this.startSilentFlow();
         } else {
-          log.warn('[startAuthflow] authenticateUser returned false (no auth).');
+          log.warn(
+            '[startAuthflow] authenticateUser returned false (no auth).',
+          );
           // 可能用户取消登录等情况
           this._tokenStore.clear();
+          this._authenticationFailed?.(
+            'authenticateUser returned false (state mismatch or missing code)',
+          );
         }
       })
       .catch(error => {
         // 明确捕获错误
         log.error('[startAuthflow] Authentication failed:', error);
         this._tokenStore.clear();
+        this._authenticationFailed?.(
+          'authenticateUser: ' + (error?.message || String(error)),
+        );
       });
   }
 }

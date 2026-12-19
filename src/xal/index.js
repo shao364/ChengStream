@@ -15,6 +15,10 @@ import 'react-native-url-polyfill/auto';
 
 const log = debugFactory('xal/index.js');
 
+// Same as Android v2.14: never let an auth request hang forever (no timeout
+// => endless spinner on flaky CN mobile networks).
+const AUTH_REQUEST_TIMEOUT = 15000;
+
 const { XalManager } = NativeModules;
 
 export default class Xal {
@@ -89,6 +93,7 @@ export default class Xal {
       axios
         .post('https://device.auth.xboxlive.com/device/authenticate', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new DeviceToken(res.data)))
         .catch(e => {
@@ -146,6 +151,7 @@ export default class Xal {
       axios
         .post('https://sisu.xboxlive.com/authenticate', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => {
           resolve({
@@ -231,6 +237,7 @@ export default class Xal {
       axios
         .post('https://login.live.com/oauth20_token.srf', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new UserToken(res.data)))
         .catch(e => {
@@ -257,6 +264,7 @@ export default class Xal {
       axios
         .post('https://login.live.com/oauth20_token.srf', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new UserToken(res.data)))
         .catch(e => reject(e));
@@ -290,6 +298,7 @@ export default class Xal {
       axios
         .post('https://xsts.auth.xboxlive.com/xsts/authorize', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new XstsToken(res.data)))
         .catch(e => reject(e));
@@ -332,6 +341,7 @@ export default class Xal {
       axios
         .post('https://sisu.xboxlive.com/authorize', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new SisuToken(res.data)))
         .catch(e => reject(e));
@@ -384,6 +394,7 @@ export default class Xal {
       axios
         .post('https://login.live.com/oauth20_token.srf', body, {
           headers,
+          timeout: AUTH_REQUEST_TIMEOUT,
         })
         .then(res => resolve(new MsalToken(res.data)))
         .catch(e => reject(e));
@@ -433,7 +444,7 @@ export default class Xal {
         .post(
           `https://${offering}.gssv-play-prod.xboxlive.com/v2/login/user`,
           body,
-          { headers },
+          { headers, timeout: AUTH_REQUEST_TIMEOUT },
         )
         .then(res => resolve(new StreamingToken(res.data)))
         .catch(e => reject(e));

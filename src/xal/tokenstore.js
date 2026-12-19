@@ -69,10 +69,11 @@ export default class TokenStore {
   }
 
   save() {
+    this._tokenUpdateTime = Date.now();
     const data = JSON.stringify({
       userToken: this._userToken?.data,
       sisuToken: this._sisuToken?.data,
-      tokenUpdateTime: Date.now(),
+      tokenUpdateTime: this._tokenUpdateTime,
     });
 
     storage.set(STORE_KEY, data);
