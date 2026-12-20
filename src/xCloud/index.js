@@ -497,6 +497,18 @@ export default class XcloudApi {
       '[sendICECandidates] iceCandidates:',
       JSON.stringify(iceCandidates),
     );
+    // Count srflx6 in sent candidates for diagnostics
+    let sentSrflx6 = 0;
+    let sentSrflx4 = 0;
+    (iceCandidates || []).forEach(c => {
+      const cd = (c && c.candidate) || '';
+      if (cd.indexOf(' typ srflx') > -1) {
+        const m = / (\S+) \d+ typ srflx/.exec(cd);
+        if (m && m[1].indexOf(':') > -1) sentSrflx6++;
+        else sentSrflx4++;
+      }
+    });
+    this._sentIceStats = {total: (iceCandidates||[]).length, srflx4: sentSrflx4, srflx6: sentSrflx6};
     return new Promise((resolve, reject) => {
       const postData = {
         messageType: 'iceCandidate',
@@ -513,7 +525,8 @@ export default class XcloudApi {
             },
           },
         )
-        .then(() => {
+        .then(res => {
+          this._icePostStatus = res.status;
           // Check ICE result
           this.checkIceResponse()
             .then(candidates => {

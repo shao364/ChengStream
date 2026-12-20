@@ -603,6 +603,16 @@ function StreamScreen({navigation, route}) {
         .then(candidates => {
           log.info('Client - ICE Candidates:', JSON.stringify(candidates));
           try {
+            const sentStats = streamApi._sentIceStats;
+            const httpStatus = streamApi._icePostStatus;
+            if (sentStats) {
+              addDiag(
+                'sent /ice: total=' + sentStats.total +
+                ' srflx4=' + sentStats.srflx4 +
+                ' srflx6=' + sentStats.srflx6 +
+                ' http=' + (httpStatus || '?'),
+              );
+            }
             addDiag(
               'remote candidates (' + (candidates || []).length + ') ' +
                 summarizeCandidates(candidates),
