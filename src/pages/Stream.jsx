@@ -181,14 +181,27 @@ function StreamScreen({navigation, route}) {
   const [messageSending, setMessageSending] = React.useState(false);
   const [diagText, setDiagText] = React.useState('');
   const [showDiagModal, setShowDiagModal] = React.useState(false);
+  const [diagPin, setDiagPin] = React.useState('');
   const diagLines = React.useRef([]);
+  const diagPinRef = React.useRef({});
 
   const addDiag = (...parts) => {
-    diagLines.current.push(parts.join(' '));
+    const line = parts.join(' ');
+    diagLines.current.push(line);
     if (diagLines.current.length > 300) {
       diagLines.current.shift();
     }
     setDiagText(diagLines.current.join('\n'));
+    // Key lines (candidate summary, iceServers, gathering...) also pinned at the top
+    const pinKinds = ['local candidates', 'remote candidates', 'phone IPv6', 'iceServers=', 'sendICEReady', 'relay cand', 'gather='];
+    for (let i = 0; i < pinKinds.length; i++) {
+      if (line.indexOf(pinKinds[i]) === 0) {
+        diagPinRef.current[pinKinds[i]] = line;
+        const vals = [];
+        Object.keys(diagPinRef.current).forEach(k => vals.push(diagPinRef.current[k]));
+        setDiagPin(vals.join('\n'));
+      }
+    }
   };
 
   // IPv6 probe: the console's Teredo address (2001:0:...) and its native IPv6
@@ -862,6 +875,13 @@ function StreamScreen({navigation, route}) {
           <Card>
             <Card.Content>
               <Text variant="titleMedium">{t('Connection diagnostics')}</Text>
+              {diagPin ? (
+                <Text
+                  selectable
+                  style={{fontSize: 11, marginBottom: 6, fontWeight: 'bold'}}>
+                  {diagPin}
+                </Text>
+              ) : null}
               <ScrollView style={{maxHeight: modalMaxHeight}}>
                 <Text selectable style={{fontSize: 11}}>
                   {diagText || '-'}
