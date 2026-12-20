@@ -76,3 +76,10 @@ pc.onicegatheringstatechange=function(){window.__csdiag("turn-test gather="+pc.i
 pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).catch(function(e){window.__csdiag("turn-test offer err "+e)});
 setTimeout(function(){window.__csdiag("turn-test after10s gather="+pc.iceGatheringState+" ice="+pc.iceConnectionState)},10000);
 }catch(e){window.__csdiag("turn-test err "+e)}};
+window.__csStats=function(tag){try{var pc=window.__csPc;if(!pc||!pc.getStats)return;
+pc.getStats().then(function(st){var cd={},pairs=[];st.forEach(function(r){if(r.type==="local-candidate"||r.type==="remote-candidate")cd[r.id]=r;if(r.type==="candidate-pair")pairs.push(r)});
+pairs.sort(function(a,b){return (b.priority||0)-(a.priority||0)});
+window.__csdiag&&window.__csdiag("pair summary "+tag+" total="+pairs.length);
+pairs.slice(0,14).forEach(function(p){var l=cd[p.localCandidateId]||{},r=cd[p.remoteCandidateId]||{};
+window.__csdiag("pair "+tag+" "+p.state+" L="+(l.candidateType||"?")+" "+(l.address||l.ip||"?")+":"+(l.port||"?")+" R="+(r.candidateType||"?")+" "+(r.address||r.ip||"?")+":"+(r.port||"?")+" req="+(p.requestsSent||0)+" resp="+(p.responsesReceived||0)+" bs="+(p.bytesSent||0)+" br="+(p.bytesReceived||0)+" rtt="+(p.currentRoundTripTime===undefined?"-":Math.round(p.currentRoundTripTime*1000)))})
+}).catch(function(e){window.__csdiag&&window.__csdiag("stats err "+e)})}catch(e){}};
