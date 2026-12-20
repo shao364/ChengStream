@@ -96,7 +96,8 @@ const defaultSettings: Settings = {
   right_trigger_type: 0,
   right_trigger_effects: [],
   ipv6: false,
-  custom_turn_url: 'turn:47.100.84.139:3478?transport=udp',
+  custom_turn_url:
+    'turn:47.100.84.139:3478?transport=udp,turn:47.100.84.139:3478?transport=tcp',
   custom_turn_username: 'cloudplayplus',
   custom_turn_credential: 'zhuhaichao',
   custom_turn_mode: 'always',

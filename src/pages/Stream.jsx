@@ -135,7 +135,7 @@ const summarizeCandidates = list => {
   const cnt = {srflx4: 0, srflx6: 0, relay: 0, mdns: 0, host4: 0, host6: 0, other: 0};
   (list || []).forEach(c => {
     const str = (c && c.candidate) || '';
-    const m = / UDP \d+ (\S+) \d+ typ (\w+)/.exec(str);
+    const m = / [uU][dD][pP] \d+ (\S+) \d+ typ (\w+)/.exec(str);
     const ip = m ? m[1] : '';
     const isV6 = ip.indexOf(':') > -1;
     if (str.indexOf(' typ srflx') > -1) {
@@ -1149,7 +1149,7 @@ function StreamScreen({navigation, route}) {
             allowsInlineMediaPlayback={true}
             androidLayerType={'hardware'}
             injectedJavaScriptObject={{
-              settings,
+              settings: getSettings(),
               streamType: route.params?.streamType,
             }}
             onMessage={event => {
