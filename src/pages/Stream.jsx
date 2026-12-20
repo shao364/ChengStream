@@ -195,7 +195,7 @@ function StreamScreen({navigation, route}) {
     // Key lines (candidate summary, iceServers, gathering...) also pinned at the top
     const pinKinds = ['local candidates', 'remote candidates', 'phone IPv6', 'iceServers=', 'sendICEReady', 'relay cand', 'gather='];
     for (let i = 0; i < pinKinds.length; i++) {
-      if (line.indexOf(pinKinds[i]) === 0) {
+      if (line.indexOf(pinKinds[i]) > -1) {
         diagPinRef.current[pinKinds[i]] = line;
         const vals = [];
         Object.keys(diagPinRef.current).forEach(k => vals.push(diagPinRef.current[k]));
