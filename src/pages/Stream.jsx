@@ -131,7 +131,7 @@ const resetButtonState = () => {
 };
 
 const summarizeCandidates = list => {
-  const cnt = {srflx4: 0, srflx6: 0, mdns: 0, host4: 0, host6: 0, other: 0};
+  const cnt = {srflx4: 0, srflx6: 0, relay: 0, mdns: 0, host4: 0, host6: 0, other: 0};
   (list || []).forEach(c => {
     const str = (c && c.candidate) || '';
     const m = / UDP \d+ (\S+) \d+ typ (\w+)/.exec(str);
@@ -139,6 +139,8 @@ const summarizeCandidates = list => {
     const isV6 = ip.indexOf(':') > -1;
     if (str.indexOf(' typ srflx') > -1) {
       isV6 ? cnt.srflx6++ : cnt.srflx4++;
+    } else if (str.indexOf(' typ relay') > -1) {
+      cnt.relay++;
     } else if (str.indexOf('.local') > -1) {
       cnt.mdns++;
     } else if (str.indexOf(' typ host') > -1) {
@@ -148,8 +150,9 @@ const summarizeCandidates = list => {
     }
   });
   return (
-    'srflx4=' + cnt.srflx4 + ' srflx6=' + cnt.srflx6 + ' mdns=' + cnt.mdns +
-    ' host4=' + cnt.host4 + ' host6=' + cnt.host6 + ' other=' + cnt.other
+    'srflx4=' + cnt.srflx4 + ' srflx6=' + cnt.srflx6 + ' relay=' + cnt.relay +
+    ' mdns=' + cnt.mdns + ' host4=' + cnt.host4 + ' host6=' + cnt.host6 +
+    ' other=' + cnt.other
   );
 };
 
