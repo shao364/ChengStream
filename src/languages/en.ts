@@ -130,6 +130,20 @@ export default {
     'Sleep console': 'Sleep console',
     'Restart console': 'Restart console',
     'Connection diagnostics': 'Connection diagnostics',
+    'TURN mode': 'TURN mode',
+    'TURN mode description':
+      'Always: gather relay candidates in parallel. Only after direct fails: enable relay if not connected within 7s. Off: do not use the custom TURN.',
+    'Always (parallel)': 'Always (parallel)',
+    'Only after direct fails': 'Only after direct fails',
+    'Custom TURN URL': 'Custom TURN URL',
+    'Custom TURN URL description':
+      'turn: / turns: supported; separate multiple URLs by comma (e.g. turn:host:3478?transport=udp,turn:host:3478?transport=tcp)',
+    'Custom TURN username': 'Custom TURN username',
+    'Custom TURN username description': 'Username of the TURN server (leave empty to skip)',
+    'Custom TURN credential': 'Custom TURN credential',
+    'Custom TURN credential description': 'Credential / password of the TURN server',
+    'Copy diagnostics JSON': 'Copy diagnostics JSON',
+    Copied: 'Copied',
     stream_warn_text:
       'For a better gaming experience, we recommend using a controller to play. Controller vibration and trigger effects are only available on iOS 14 and above.',
   },

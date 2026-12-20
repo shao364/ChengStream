@@ -6,7 +6,7 @@ import {
   NativeModules,
   ToastAndroid,
 } from 'react-native';
-import {Button, RadioButton, Text, Divider} from 'react-native-paper';
+import {Button, RadioButton, Text, Divider, TextInput} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
 import RNRestart from 'react-native-restart';
 import Slider from '@react-native-community/slider';
@@ -217,6 +217,19 @@ function SettingDetailScreen({navigation, route}) {
               );
             })}
         </RadioButton.Group>
+      );
+    }
+    if (currentMetas.type === 'text') {
+      return (
+        <View style={styles.tips}>
+          <TextInput
+            mode="outlined"
+            value={value === undefined || value === null ? '' : String(value)}
+            onChangeText={txt => setValue(txt)}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </View>
       );
     }
     if (currentMetas.type === 'radio') {

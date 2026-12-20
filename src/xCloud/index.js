@@ -447,12 +447,10 @@ export default class XcloudApi {
             const _settings = getSettings();
             if (_settings.ipv6 || preferIpv6) {
               lst.sort((a, b) => {
-                const firstIp = a.ip;
-                const secondIp = b.ip;
-
-                return !firstIp.includes(':') && secondIp.includes(':')
-                  ? 1
-                  : -1;
+                // IPv6 first; return 0 for same family so the sort is stable
+                const av6 = a.ip.includes(':') ? 0 : 1;
+                const bv6 = b.ip.includes(':') ? 0 : 1;
+                return av6 - bv6;
               });
             }
 
@@ -476,7 +474,7 @@ export default class XcloudApi {
 
               newCandidates.push(
                 newCandidate(
-                  `a=candidate:${item.foundation} 1 UDP ${item.priority} ${item.ip} ${item.port} ${item.the_rest}`,
+                  `a=candidate:${item.foundation} ${item.component || 1} ${item.protocol || 'UDP'} ${item.priority} ${item.ip} ${item.port} ${item.the_rest}`,
                 ),
               );
               ++foundation;

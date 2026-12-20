@@ -254,6 +254,20 @@ export default {
     'Sleep console': '休眠主机',
     'Restart console': '重启主机',
     'Connection diagnostics': '连接诊断',
+    'TURN mode': 'TURN 启用方式',
+    'TURN mode description':
+      '始终允许中继：收集候选时并行产生 relay 候选；仅直连失败后：7 秒内没连上再启用中继；关闭：不使用自定义 TURN',
+    'Always (parallel)': '始终允许中继（并行）',
+    'Only after direct fails': '仅直连失败后启用',
+    'Custom TURN URL': '自定义 TURN 地址',
+    'Custom TURN URL description':
+      '支持 turn:/turns:，多个地址用英文逗号分隔（例：turn:host:3478?transport=udp,turn:host:3478?transport=tcp）',
+    'Custom TURN username': '自定义 TURN 用户名',
+    'Custom TURN username description': 'TURN 服务器的 username（留空则不使用）',
+    'Custom TURN credential': '自定义 TURN 密码',
+    'Custom TURN credential description': 'TURN 服务器的 credential',
+    'Copy diagnostics JSON': '复制诊断 JSON 报告',
+    Copied: '已复制',
     stream_warn_text:
       '为了获得更好的游戏体验，建议使用手柄控制器游玩，手柄震动、扳机震动仅在iOS 14及以上生效',
   },

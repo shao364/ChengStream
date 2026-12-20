@@ -10,6 +10,7 @@ import {
   Dimensions,
   ToastAndroid,
   Platform,
+  Clipboard,
 } from 'react-native';
 import {
   Portal,
@@ -204,25 +205,77 @@ function StreamScreen({navigation, route}) {
     }
   };
 
+  const copyDiagReport = () => {
+    try {
+      let txt = diagText || '';
+      const st = getSettings();
+      const mask = v => (v ? '***' : '');
+      if (st.custom_turn_credential) {
+        txt = txt.split(st.custom_turn_credential).join('***');
+      }
+      if (st.custom_turn_username) {
+        txt = txt.split(st.custom_turn_username).join('***');
+      }
+      txt = txt.replace(/"key"\s*:\s*"[^"]*"/g, '"key":"***"');
+      txt = txt.replace(/"srtp"\s*:\s*\{[^}]*\}/g, '"srtp":{"key":"***"}');
+      const report = JSON.stringify({
+        at: new Date().toISOString(),
+        app: 'ChengStream',
+        diagnostics: txt,
+      });
+      Clipboard.setString(report);
+      ToastAndroid.show(t('Copied'), ToastAndroid.SHORT);
+    } catch (e) {}
+  };
+
   // IPv6 probe: the console's Teredo address (2001:0:...) and its native IPv6
   // candidates are only usable if THIS phone has working IPv6. If it does,
   // prefer IPv6 candidates in the ICE list.
   React.useEffect(() => {
     let settled = false;
-    fetch('https://api6.ipify.org')
-      .then(r => (r.ok ? r.text() : Promise.reject(new Error('http ' + r.status))))
-      .then(addr => {
-        settled = true;
-        addDiag('phone IPv6: ' + String(addr).trim());
-        setPreferIpv6(true);
-      })
-      .catch(e => {
-        settled = true;
-        addDiag('phone IPv6: none (' + ((e && e.message) || 'err') + ')');
-      });
+    // Race several endpoints (one slow/blocked endpoint must not hide IPv6)
+    const ends = [
+      'https://ipv6.icanhazip.com',
+      'https://api6.ipify.org',
+      'https://v6.ident.me',
+      'https://ipv6.lookup.test-ipv6.com/ip/',
+      'https://ipv6.ip.sb/ip',
+    ];
+    const done = (addr, src) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      addDiag('phone IPv6: ' + addr + ' (' + src + ')');
+      setPreferIpv6(true);
+    };
+    ends.forEach(url => {
+      let ctl = null;
+      try {
+        ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      } catch (e) {}
+      const timer = setTimeout(() => {
+        try {
+          ctl && ctl.abort && ctl.abort();
+        } catch (e) {}
+      }, 3000);
+      fetch(url, ctl ? {signal: ctl.signal} : undefined)
+        .then(r => (r.ok ? r.text() : Promise.reject(new Error('http ' + r.status))))
+        .then(txt => {
+          clearTimeout(timer);
+          const str = String(txt);
+          const m = str.match(/([0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,})/i);
+          if (m && m[1].indexOf(':') > -1) {
+            done(m[1], url.replace('https://', '').split('/')[0]);
+          }
+        })
+        .catch(() => {
+          clearTimeout(timer);
+        });
+    });
     setTimeout(() => {
       if (!settled) {
-        addDiag('phone IPv6: unknown (timeout)');
+        addDiag('phone IPv6: none (all probes timed out)');
       }
     }, 6000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -888,7 +941,12 @@ function StreamScreen({navigation, route}) {
                 </Text>
               </ScrollView>
               <Button
-                style={{marginTop: 10}}
+                style={{marginTop: 6}}
+                onPress={() => copyDiagReport()}>
+                {t('Copy diagnostics JSON')}
+              </Button>
+              <Button
+                style={{marginTop: 6}}
                 onPress={() => setShowDiagModal(false)}>
                 {t('Close')}
               </Button>

@@ -49,6 +49,10 @@ export type Settings = {
   right_trigger_effects: [];
   display_options: DisplayOptions;
   ipv6: boolean;
+  custom_turn_url: string;
+  custom_turn_username: string;
+  custom_turn_credential: string;
+  custom_turn_mode: string;
   check_update: boolean;
   power_on: boolean;
   theme: string;
@@ -92,6 +96,10 @@ const defaultSettings: Settings = {
   right_trigger_type: 0,
   right_trigger_effects: [],
   ipv6: false,
+  custom_turn_url: 'turn:47.100.84.139:3478?transport=udp',
+  custom_turn_username: 'cloudplayplus',
+  custom_turn_credential: 'zhuhaichao',
+  custom_turn_mode: 'always',
   check_update: true,
   power_on: false,
   display_options: {
